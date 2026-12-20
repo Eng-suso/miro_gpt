@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import List
+from typing import TypedDict
 import os
 from dotenv import load_dotenv
 
@@ -68,7 +68,12 @@ def read_file_text(file_path: str) -> str:
 
 
 
-def add_document_to_rag(file_path: str, thread_id: str):
+class IndexedDocument(TypedDict):
+    filename: str
+    chunks: int
+
+
+def add_document_to_rag(file_path: str, thread_id: str) -> IndexedDocument:
     text = read_file_text(file_path)
 
     if not text.strip():
@@ -81,7 +86,7 @@ def add_document_to_rag(file_path: str, thread_id: str):
 
     chunks = splitter.split_text(text)
 
-    docs: List[Document] = [
+    docs: list[Document] = [
         Document(
             page_content=chunk,
             metadata={

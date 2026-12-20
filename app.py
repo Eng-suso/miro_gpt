@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -69,11 +70,6 @@ if frontend_dir := os.getenv("FRONTEND_DIST"):
 #templates = Jinja2Templates(directory="templates")
 
 
-import time
-import uuid
-import logging
-
-logger = logging.getLogger(__name__)
 
 @app.middleware("http")
 async def request_id_middleware(request: Request, call_next):

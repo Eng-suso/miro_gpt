@@ -67,6 +67,9 @@ senza usare minuti GitHub Actions.
 
 ```powershell
 uv run --locked python -m tests.run
+uv run --locked ruff check .
+uv run --locked mypy
+npm.cmd run lint --prefix frontend
 npm.cmd run build --prefix frontend
 npm.cmd exec --prefix frontend -- playwright install chromium --only-shell
 npm.cmd run test:e2e --prefix frontend
@@ -76,6 +79,8 @@ Il runner Python accetta anche `unit`, `integration` e `security` per
 eseguire una suite alla volta. Playwright avvia FastAPI su
 `http://127.0.0.1:8123` e usa un modello simulato con SQLite e Chroma
 temporanei. I test usano dati sintetici e non richiedono chiavi API reali.
+Ruff controlla errori Python e import inutilizzati. mypy parte da `rag.py`.
+ESLint controlla l'uso degli hook di React e segnala le dipendenze mancanti.
 
 Il [workflow CI/CD](.github/workflows/ci-cd.yml) si avvia manualmente da
 **Actions → CI and ECR release → Run workflow**. Imposta la variabile

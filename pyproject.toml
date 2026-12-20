@@ -29,3 +29,18 @@ dependencies = [
     "tavily-python==0.7.24",
     "uvicorn==0.48.0",
 ]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.mypy]
+files = ["rag.py"]
+follow_imports = "skip"
+ignore_missing_imports = true
+check_untyped_defs = true

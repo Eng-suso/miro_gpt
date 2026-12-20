@@ -36,6 +36,11 @@ jobs:
         run: |
           uv sync --locked
           npm ci --prefix frontend
+      - name: Lint and Python type checks
+        run: |
+          uv run --locked ruff check .
+          uv run --locked mypy
+          npm run lint --prefix frontend
       - name: Unit tests
         run: uv run --locked python -m tests.run unit
       - name: Integration tests
