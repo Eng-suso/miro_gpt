@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+/AGENTS.md
+/.venv/
+__pycache__/
+*.py[cod]
+/data/
+/uploads/
+/chroma_db*/
+node_modules/
+dist/
+*.tsbuildinfo

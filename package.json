@@ -1,0 +1,7 @@
+{
+  "name": "miro-gpt",
+  "private": true,
+  "scripts": {
+    "dev": "powershell -ExecutionPolicy Bypass -File ./dev.ps1"
+  }
+}
