@@ -1,0 +1,102 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Private ECR repository and GitHub Actions OIDC publishing role",
+  "Parameters": {
+    "GitHubRepository": {
+      "Type": "String",
+      "Description": "Exact owner/repository or owner@owner-id/repository@repository-id from GitHub OIDC",
+      "AllowedPattern": "([A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_.-]+|[A-Za-z0-9][A-Za-z0-9-]*@[0-9]+/[A-Za-z0-9_.-]+@[0-9]+)"
+    },
+    "RepositoryName": {
+      "Type": "String",
+      "Default": "miro-gpt"
+    },
+    "CreateGitHubOidcProvider": {
+      "Type": "String",
+      "AllowedValues": ["true", "false"],
+      "Default": "false",
+      "Description": "Set true only when the AWS account has no GitHub Actions OIDC provider"
+    }
+  },
+  "Conditions": {
+    "CreateProvider": {"Fn::Equals": [{"Ref": "CreateGitHubOidcProvider"}, "true"]}
+  },
+  "Resources": {
+    "GitHubOidcProvider": {
+      "Type": "AWS::IAM::OIDCProvider",
+      "Condition": "CreateProvider",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Url": "https://token.actions.githubusercontent.com",
+        "ClientIdList": ["sts.amazonaws.com"]
+      }
+    },
+    "ImageRepository": {
+      "Type": "AWS::ECR::Repository",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "RepositoryName": {"Ref": "RepositoryName"},
+        "ImageTagMutability": "IMMUTABLE"
+      }
+    },
+    "GitHubPublisher": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [{
+            "Effect": "Allow",
+            "Action": "sts:AssumeRoleWithWebIdentity",
+            "Principal": {
+              "Federated": {
+                "Fn::If": [
+                  "CreateProvider",
+                  {"Ref": "GitHubOidcProvider"},
+                  {"Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com"}
+                ]
+              }
+            },
+            "Condition": {
+              "StringEquals": {
+                "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                "token.actions.githubusercontent.com:sub": {"Fn::Sub": "repo:${GitHubRepository}:ref:refs/heads/main"}
+              }
+            }
+          }]
+        },
+        "Policies": [{
+          "PolicyName": "PublishToProjectEcr",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "ecr:GetAuthorizationToken",
+                "Resource": "*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "ecr:BatchCheckLayerAvailability",
+                  "ecr:BatchGetImage",
+                  "ecr:CompleteLayerUpload",
+                  "ecr:InitiateLayerUpload",
+                  "ecr:PutImage",
+                  "ecr:UploadLayerPart"
+                ],
+                "Resource": {"Fn::GetAtt": ["ImageRepository", "Arn"]}
+              }
+            ]
+          }
+        }]
+      }
+    }
+  },
+  "Outputs": {
+    "PublisherRoleArn": {"Value": {"Fn::GetAtt": ["GitHubPublisher", "Arn"]}},
+    "EcrRepository": {"Value": {"Ref": "ImageRepository"}},
+    "AwsRegion": {"Value": {"Ref": "AWS::Region"}}
+  }
+}

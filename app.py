@@ -13,7 +13,8 @@ from dotenv import load_dotenv
 load_dotenv() 
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile 
-from fastapi.responses import StreamingResponse  
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from langchain_core.messages import AIMessage, AIMessageChunk, HumanMessage  
 from pydantic import BaseModel, ConfigDict, StringConstraints 
 from starlette.concurrency import run_in_threadpool  
@@ -56,6 +57,15 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="GPT API", lifespan=lifespan)
+
+if frontend_dir := os.getenv("FRONTEND_DIST"):
+    frontend_dist = Path(frontend_dir)
+    app.mount("/assets", StaticFiles(directory=frontend_dist / "assets"), name="assets")
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/c/{thread_id}", include_in_schema=False)
+    def serve_frontend(thread_id: uuid.UUID | None = None) -> FileResponse:
+        return FileResponse(frontend_dist / "index.html", headers={"Cache-Control": "no-cache"})
 #templates = Jinja2Templates(directory="templates")
 
 
@@ -281,7 +291,6 @@ def chat_stream(payload: ChatRequest, request: Request):
                 title = generate_title_from_first_message(payload.message)
                 if update_conversation_title(thread_id, title, only_if_default=True):
                     yield sse({"title": title})
-                yield sse({"title": title})
             yield sse({"done": True, "ok": True})
         except Exception:
             logger.exception("Chat stream failed for thread %s", thread_id)
