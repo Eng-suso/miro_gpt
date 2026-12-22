@@ -22,7 +22,7 @@ COPY pyproject.toml uv.lock README.md ./
 RUN --mount=type=bind,from=uv,source=/uv,target=/usr/local/bin/uv \
     uv sync --locked --no-dev --no-install-project --no-cache
 
-COPY app.py agent.py database.py rag.py tools.py ./
+COPY app.py agent.py database.py rag.py settings.py tools.py ./
 COPY --from=frontend /build/dist /app/frontend/dist
 
 RUN mkdir -p /state && chown 10001:10001 /state

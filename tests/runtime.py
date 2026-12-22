@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def isolated_runtime(*, frontend=False):
     settings = {
         "PYTHON_DOTENV_DISABLED": "1",
+        "SECRET_SOURCE": "env",
         "OPENAI_API_KEY": "test-key",
         "OPENAI_MODEL": "gpt-5.6-luna",
         "TAVILY_API_KEY": "test-key",

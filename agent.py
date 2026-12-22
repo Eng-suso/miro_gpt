@@ -18,6 +18,7 @@ from langgraph.graph import StateGraph, START, MessagesState
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.checkpoint.sqlite import SqliteSaver
 
+from settings import get_secret
 from tools import tools
 
 Path("data").mkdir(parents=True, exist_ok=True)
@@ -87,6 +88,7 @@ def build_agent(model_name: str, checkpointer):
 
     llm = ChatOpenAI(
         model=selected_model,
+        api_key=get_secret("OPENAI_API_KEY"),
         max_retries=0,
         timeout=120,
         use_responses_api=True,

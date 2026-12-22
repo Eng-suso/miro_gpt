@@ -4,6 +4,7 @@ from langchain_core.runnables import RunnableConfig
 from langchain_tavily import TavilySearch
 from database import save_memory, search_memory
 from rag import retrieve_from_rag
+from settings import get_secret
 
 
 
@@ -18,6 +19,7 @@ def get_thread_id(config: RunnableConfig) -> str:
     return thread_id
 
 web_search = TavilySearch(
+    tavily_api_key=get_secret("TAVILY_API_KEY").get_secret_value(),
     max_results=5,
     topic="general",
     search_depth="advanced"

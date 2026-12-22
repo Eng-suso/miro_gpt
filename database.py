@@ -10,12 +10,19 @@ from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text, s
 from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy.exc import SQLAlchemyError
 
+from settings import get_secret
+
 Path("data").mkdir(exist_ok=True)
 load_dotenv()
 
 DATABASE_URL = "sqlite:///data/chat_history.db"
 
-title_model = ChatOpenAI(model=os.getenv("OPENAI_MODEL", "gpt-5.6-luna"), timeout=20, max_retries=0)
+title_model = ChatOpenAI(
+    model=os.getenv("OPENAI_MODEL", "gpt-5.6-luna"),
+    api_key=get_secret("OPENAI_API_KEY"),
+    timeout=20,
+    max_retries=0,
+)
 
 
 logger = logging.getLogger(__name__)
