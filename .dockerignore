@@ -17,7 +17,7 @@ frontend/*
 !frontend/vite.config.ts
 !frontend/src/
 !frontend/src/**
-
+!settings.py
 .venv
 env/
 venv/
